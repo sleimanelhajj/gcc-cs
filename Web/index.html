@@ -39,8 +39,8 @@ p{font-weight:bold;display:flex;justify-content:space-between;gap:1.5em;font-siz
 <script>
 "use strict";
 (()=>{
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":72560024,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const files={"index.pck":{"chunks":["data-5575062824cbbe61a7.bin","data-6b20e2c9aef98aa152.bin","data-4c9d83b9646546052e.bin","data-b04350ecb30e685845.bin","data-3745a1ac3f8b4f8146.bin","data-aef781ba5d800fd50a.bin","data-b3237d6173618edb52.bin","data-40a676127a866ca911.bin"],"size":72560024,"bytes":64051576,"type":"application/octet-stream"},"index.wasm":{"chunks":["data-20f3a38cd2c96de596.bin","data-8d0f47cb06c7f31964.bin"],"size":32012415,"bytes":9564619,"type":"application/wasm"}};
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":47613480,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const files={"index.pck":{"chunks":["data-80fefa75e58e35d913.bin","data-f862db71fe96425281.bin","data-6c8e37283333324a93.bin","data-f5103d2b45c4cd1d89.bin","data-98ffccdd41da26eb4b.bin"],"size":47613480,"bytes":41317891,"type":"application/octet-stream"},"index.wasm":{"chunks":["data-20f3a38cd2c96de596.bin","data-8d0f47cb06c7f31964.bin"],"size":32012415,"bytes":9564619,"type":"application/wasm"}};
 const base=new URL(".",location.href);
 const $=id=>document.getElementById(id);
 const canvas=$("canvas");
@@ -48,12 +48,29 @@ const nativeFetch=window.fetch.bind(window);
 const isLab=(location.hostname==="127.0.0.1"||location.hostname==="localhost") && location.search.includes("lab=");
 let failed=false,finished=false,playing=false;
 let got=0;
+const began=performance.now();
+let loading='Downloading';
+const updateAge=setInterval(()=>{
+  if(finished||failed){clearInterval(updateAge);return}
+  const age=Math.round((performance.now()-began)/1000);
+  $("step").textContent=loading+"   ·   "+age+" s";
+  if(age>115 && got>=total){
+    $("step").textContent="Still preparing 3D graphics. Try Chrome with hardware acceleration.";
+  }
+},500);
 const total=Object.values(files).reduce((n,file)=>n+file.bytes,0);
 function update(){
-  let percent=Math.min(99,Math.round(99*got/total));
+  let percent=Math.min(85,Math.round(85*got/total));
+  $("bar").style.transform="scaleX("+percent/100+")";
+  $("pct").textContent=(got/1000000).toFixed(1)+" / "+(total/1000000).toFixed(1)+" MB";
+  if(percent>=85)stage("Unpacking the map",86);
+}
+function stage(text,percent){
+  if(finished||failed)return;
+  loading=text;
+  $("step").textContent=text;
   $("bar").style.transform="scaleX("+percent/100+")";
   $("pct").textContent=percent+"%";
-  if(percent>=99) $("step").textContent="Preparing the harbor";
 }
 function fail(error){
   if(failed)return;
@@ -77,6 +94,7 @@ function finish(){
   setTimeout(()=>{if(!failed) $("loading").style.display="none";},340);
   canvas.focus();
 }
+window.addEventListener("hashchange",()=>{if(!playing && location.hash.includes("room="))location.reload();});
 window.GCCShell={
   loaded:finish,
   state(mode){
@@ -98,6 +116,7 @@ document.addEventListener("pointerlockchange",()=>{
 });
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 canvas.addEventListener("webglcontextlost",()=>fail("Your graphics context closed. Try reloading with hardware acceleration enabled."));
+window.addEventListener("unhandledrejection",e=>{if(!finished && e.reason)fail(e.reason);});
 window.addEventListener("error",e=>{if(!finished && e.message)fail(e.message);});
 async function part(name){
   let lastError;
@@ -105,9 +124,22 @@ async function part(name){
     try {
       const r=await nativeFetch(new URL(name,base));
       if(!r.ok)throw Error("A game asset failed to download ("+r.status+").");
-      const bytes=new Uint8Array(await r.arrayBuffer());
-      got+=bytes.length;
-      update();
+      if(!r.body)throw Error("Missing game file. Try reloading.");
+      const reader=r.body.getReader();
+      const chunks=[];
+      let size=0;
+      try{
+        for(;;){
+          const {value,done}=await reader.read();
+          if(done)break;
+          chunks.push(value);
+          size+=value.length;
+          got+=value.length;
+          update();
+        }
+      }catch(e){got-=size;throw e;}
+      const bytes=new Uint8Array(size);
+      let p=0;for(const chunk of chunks){bytes.set(chunk,p);p+=chunk.length;}
       return bytes;
     }catch(err){lastError=err;}
   }
@@ -141,9 +173,13 @@ async function run(){
   const options={canvas, onExit:()=>{window.GCCRoom.leave();if(!failed)location.reload();},
     onPrint:line=>{
       console.log(line);
+      if(String(line).includes("Godot Engine"))stage("Starting the engine",89);
+      if(String(line).includes("Build configuration"))stage("Loading Batroun",91);
+      if(String(line).includes("materials"))stage("Preparing lighting",94);
+      if(String(line).includes("Collision"))stage("Drawing the harbor",97);
       if(isLab)window.GCCShell.report(line);
       if(String(line).includes("GCC CS  |  Ready"))finish();
-    },onPrintError:line=>{console.warn(line);if(isLab)window.GCCShell.report("Log: "+line);}
+    },onPrintError:line=>{console.warn(line);if(!finished && /out of memory|cannot allocate|failed to load resource|failed to initialize|failed to load script/i.test(line)) fail("The game could not start. Check your connection, close extra tabs and reload.");if(isLab)window.GCCShell.report("Log: "+line);}
   };
   if(isLab){
     const q=new URLSearchParams(location.search);
