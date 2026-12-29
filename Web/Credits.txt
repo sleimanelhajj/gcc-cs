@@ -1,0 +1,14 @@
+GCC CS
+Batroun, Lebanon
+
+Map © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+Open Database License 1.0. The reconstructed map feature database is available as Map.geojson alongside this file under ODbL 1.0. Positions, facades, cover and heights are approximate.
+Microsoft Global ML Building Footprints, CDLA Permissive 2.0. https://github.com/microsoft/GlobalMLBuildingFootprints
+Contains modified Copernicus Sentinel data (2025).
+Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+DLR World Settlement Footprint 3D, Esch et al., average heights sampled and adapted. https://geoservice.dlr.de/web/datasets/wsf_3d  https://creativecommons.org/licenses/by/4.0/
+Textures and sky by Poly Haven contributors, CC0. See Licenses/Surface sources.txt.
+Fonts Barlow, Barlow Condensed, Noto Sans Arabic. SIL Open Font License.
+Godot Engine 4.8 and Blender 4.5. Original sound design created using Sound and edited for the game.
+Godot and bundled library notices are in Licenses and Browser licenses.txt.
+This independent game reconstruction is not endorsed by the data providers.

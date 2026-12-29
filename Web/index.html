@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GCC CS · Batroun</title>
+<meta name="description" content="A first-person 5v5 game in Batroun, Lebanon. Hold the courtyard with friends or explore the old town.">
+<meta name="theme-color" content="#111416">
+<link rel="icon" href="./index.icon.png" type="image/png">
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0e1012;color:#f6f4ed}
+body{font-family:Arial,sans-serif;overscroll-behavior:none}
+canvas{width:100%;height:100%;display:block;outline:0}
+#loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#0e1012;transition:opacity 300ms}
+#loading.hide{opacity:0}
+#loading>div{width:min(420px,81vw)}
+h1{font-size:clamp(3.5rem,9vw,6.5rem);font-weight:1000;font-style:italic;letter-spacing:-.075em;line-height:.95;margin:0 0 16px}
+meter{display:none}.track{height:3px;background:#34383c;overflow:hidden}
+#bar{height:100%;background:#e4563a;transform:scaleX(.02);transform-origin:left}
+p{font-weight:bold;display:flex;justify-content:space-between;gap:1.5em;font-size:13px;letter-spacing:.03em;line-height:1.6}
+#err{display:none;padding:18px 0;line-height:1.55;color:#e8ded2;pointer-events:auto}
+#retry{margin-top:20px;background:#f5f1e7;border:none;color:#111;padding:11px 20px;display:block;font:inherit;cursor:pointer}
+#rescue{position:fixed;display:none;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 29px;color:#181c21;background:#f7f4ee;font-size:16px;border:none;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="GCC CS. Use keyboard and mouse."></canvas>
+<div id="loading" role="status" aria-live="polite"><div>
+<h1>GCC CS</h1>
+<div class="track"><div id="bar"></div></div>
+<p><span id="step">Loading Batroun</span><span id="pct">0%</span></p>
+<div id="err"><span id="message"></span><button id="retry" type="button">Reload</button></div>
+</div></div>
+<button id="rescue" type="button">Click to play</button>
+<noscript>This game requires JavaScript and WebGL 2.</noscript>
+<script src="./peerjs.min.js"></script>
+<script src="./rooms.js"></script>
+<script src="./index.js"></script>
+<script>
+"use strict";
+(()=>{
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":72560024,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const files={"index.pck":{"chunks":["data-5575062824cbbe61a7.bin","data-6b20e2c9aef98aa152.bin","data-4c9d83b9646546052e.bin","data-b04350ecb30e685845.bin","data-3745a1ac3f8b4f8146.bin","data-aef781ba5d800fd50a.bin","data-b3237d6173618edb52.bin","data-40a676127a866ca911.bin"],"size":72560024,"bytes":64051576,"type":"application/octet-stream"},"index.wasm":{"chunks":["data-20f3a38cd2c96de596.bin","data-8d0f47cb06c7f31964.bin"],"size":32012415,"bytes":9564619,"type":"application/wasm"}};
+const base=new URL(".",location.href);
+const $=id=>document.getElementById(id);
+const canvas=$("canvas");
+const nativeFetch=window.fetch.bind(window);
+const isLab=(location.hostname==="127.0.0.1"||location.hostname==="localhost") && location.search.includes("lab=");
+let failed=false,finished=false,playing=false;
+let got=0;
+const total=Object.values(files).reduce((n,file)=>n+file.bytes,0);
+function update(){
+  let percent=Math.min(99,Math.round(99*got/total));
+  $("bar").style.transform="scaleX("+percent/100+")";
+  $("pct").textContent=percent+"%";
+  if(percent>=99) $("step").textContent="Preparing the harbor";
+}
+function fail(error){
+  if(failed)return;
+  failed=true;
+  $("loading").classList.remove("hide");
+  $("loading").style.display="grid";
+  $("step").textContent="Unable to load";
+  $("err").style.display="block";
+  $("message").textContent=error instanceof Error?error.message:String(error);
+  document.documentElement.dataset.game="error";
+  console.error(error);
+}
+$("retry").onclick=()=>location.reload();
+function finish(){
+  if(finished||failed)return;
+  finished=true;
+  $("bar").style.transform="scaleX(1)";
+  $("pct").textContent="100%";
+  $("loading").classList.add("hide");
+  document.documentElement.dataset.game="ready";
+  setTimeout(()=>{if(!failed) $("loading").style.display="none";},340);
+  canvas.focus();
+}
+window.GCCShell={
+  loaded:finish,
+  state(mode){
+    playing=mode==="play"||mode==="walk";
+    document.documentElement.dataset.screen=mode;
+    $("rescue").style.display="none";
+    if(playing){
+      setTimeout(()=>{if(playing&&!document.pointerLockElement&&!isLab)$("rescue").style.display="block";},350);
+    }
+  },
+  report(text){ if(isLab) nativeFetch("/lab/log",{method:"POST",body:String(text)}).catch(()=>{}); }
+};
+$("rescue").onclick=()=>{
+  canvas.focus();
+  canvas.requestPointerLock();
+};
+document.addEventListener("pointerlockchange",()=>{
+  $("rescue").style.display=playing&&!document.pointerLockElement&&!isLab?"block":"none";
+});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+canvas.addEventListener("webglcontextlost",()=>fail("Your graphics context closed. Try reloading with hardware acceleration enabled."));
+window.addEventListener("error",e=>{if(!finished && e.message)fail(e.message);});
+async function part(name){
+  let lastError;
+  for(let attempt=0;attempt<3;attempt++){
+    try {
+      const r=await nativeFetch(new URL(name,base));
+      if(!r.ok)throw Error("A game asset failed to download ("+r.status+").");
+      const bytes=new Uint8Array(await r.arrayBuffer());
+      got+=bytes.length;
+      update();
+      return bytes;
+    }catch(err){lastError=err;}
+  }
+  throw lastError;
+}
+// Static objects are gzip streams split into cacheable chunks. Decompress locally
+// to support Vercel, localhost and any ordinary HTTPS host without custom headers.
+window.fetch=async (request,options)=>{
+  const url=new URL(typeof request==="string"?request:request.url||request, location.href);
+  const name=url.pathname.split("/").pop();
+  const f=files[name];
+  if(!f || url.origin!==base.origin || url.pathname!==base.pathname+name) return nativeFetch(request,options);
+  const parts=f.chunks.map(part);
+  const stream=new ReadableStream({
+    async start(controller){
+      try {for(const p of parts)controller.enqueue(await p);controller.close();}
+      catch(err){controller.error(err);}
+    }
+  });
+  return new Response(stream.pipeThrough(new DecompressionStream("gzip")),{
+    status:200,headers:{"Content-Type":f.type,"Content-Length":String(f.size)}
+  });
+};
+async function run(){
+  if(location.protocol==="file:")throw Error("Open the hosted game or start a local HTTP server. Browser games require a web address.");
+  if(!("DecompressionStream" in window))throw Error("A current desktop version of Chrome, Edge or Firefox is required.");
+  if(!window.Engine && typeof Engine==="undefined")throw Error("The game engine could not load. Check your connection.");
+  const missing=Engine.getMissingFeatures({threads:false});
+  if(missing.length)throw Error("Your browser needs "+missing.join(", ")+". Enable hardware acceleration and reload.");
+  const engine=new Engine(config);
+  const options={canvas, onExit:()=>{window.GCCRoom.leave();if(!failed)location.reload();},
+    onPrint:line=>{
+      console.log(line);
+      if(isLab)window.GCCShell.report(line);
+      if(String(line).includes("GCC CS  |  Ready"))finish();
+    },onPrintError:line=>{console.warn(line);if(isLab)window.GCCShell.report("Log: "+line);}
+  };
+  if(isLab){
+    const q=new URLSearchParams(location.search);
+    options.args=["--","--lab",q.get("lab")||"inspect",(q.get("code")||"").slice(0,8)];
+  }
+  await engine.startGame(options);
+}
+run().catch(fail);
+})();
+</script>
+</body>
+</html>
+
