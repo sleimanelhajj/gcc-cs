@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Saltwall</title>
-<meta name="description" content="A first-person 5v5 shooter in the old town of Batroun, Lebanon. Play in the browser against bots or with friends.">
+<meta name="description" content="A first-person 5v5 shooter in Batroun and on Beirut’s Raouché Corniche, Lebanon. Play in the browser against bots or with friends.">
 <meta name="theme-color" content="#0a2458">
 <link rel="icon" href="./index.icon.png" type="image/png">
 <link rel="preload" as="image" href="./harbour-c0e5be3b9bd3a01d.webp">
@@ -12,15 +12,17 @@
 <link rel="preload" as="script" fetchpriority="high" href="./rooms.js">
 <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-d28cc0ddaacd9361.bin">
 <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-95f27ae44d0dd2fa.bin">
-<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-75ab2b2f8f829279.bin">
-<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-4808e474f87a84b0.bin">
-<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-e787acd28459b813.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-28f23f1bb0865215.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-fbba539125529b8f.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-6d43874b49df0f81.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-10947c45b1240260.bin">
 <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-9ebf5e50e42cea6a.bin">
-<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-28ce0fd52b311daf.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-4ea1440415b89e20.bin">
 <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-f2ffb0979d37a646.bin">
 <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-8c81fc6f66026d81.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-f543fe7e1de40efb.bin">
 <style>
-@font-face{font-family:Sign;src:url(./sign-73552fba26e82ff3.woff) format("woff");font-display:swap}
+@font-face{font-family:Sign;src:url(./sign-0499d7eef1f2b120.woff) format("woff");font-display:swap}
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0a2458;color:#f4f8fb}
 body{font:500 18px/1.45 Sign,"Arial Narrow",Arial,sans-serif;overscroll-behavior:none}
@@ -53,6 +55,7 @@ footer a{color:inherit}
 <nav id="menu">
 <button type="button" data-go="online">Play online</button>
 <button type="button" data-go="lobby">Practice</button>
+<button type="button" data-go="market">Marketplace</button>
 </nav>
 <script>
 // Works before the rest of the page has arrived, so an early click counts.
@@ -78,8 +81,8 @@ document.getElementById("menu").onclick=e=>{
 "use strict";
 (()=>{
 const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const files={"index.wasm":{"chunks":["data-d28cc0ddaacd9361.bin","data-95f27ae44d0dd2fa.bin"],"size":32012415,"bytes":9519862,"kind":"wasm"},"index.pck":{"chunks":["data-75ab2b2f8f829279.bin","data-4808e474f87a84b0.bin","data-e787acd28459b813.bin"],"size":17269476,"bytes":14276599,"kind":"plain"},"match.town":{"chunks":["data-9ebf5e50e42cea6a.bin"],"size":20539548,"bytes":3737153,"kind":"town"},"models.town":{"chunks":["data-28ce0fd52b311daf.bin"],"size":15688870,"bytes":5089709,"kind":"town"},"surfaces.raw":{"chunks":["data-f2ffb0979d37a646.bin"],"size":3593393,"bytes":3585535,"kind":"surfaces"},"Walkable.bin":{"chunks":["data-8c81fc6f66026d81.bin"],"size":3343835,"bytes":515844,"kind":"soup"}};
-const first=["index.wasm", "index.pck", "match.town", "models.town", "surfaces.raw", "Walkable.bin"];
+const files={"index.wasm":{"chunks":["data-d28cc0ddaacd9361.bin","data-95f27ae44d0dd2fa.bin"],"size":32012415,"bytes":9519862,"kind":"wasm"},"index.pck":{"chunks":["data-28f23f1bb0865215.bin","data-fbba539125529b8f.bin","data-6d43874b49df0f81.bin","data-10947c45b1240260.bin"],"size":25822276,"bytes":21311151,"kind":"plain"},"match.town":{"chunks":["data-9ebf5e50e42cea6a.bin"],"size":20539548,"bytes":3737153,"kind":"town"},"models.town":{"chunks":["data-4ea1440415b89e20.bin"],"size":14593886,"bytes":4701681,"kind":"town"},"surfaces.raw":{"chunks":["data-f2ffb0979d37a646.bin"],"size":3593393,"bytes":3585535,"kind":"surfaces"},"Walkable.bin":{"chunks":["data-8c81fc6f66026d81.bin"],"size":3343835,"bytes":515844,"kind":"soup"},"coast.town":{"chunks":["data-f543fe7e1de40efb.bin"],"size":16501852,"bytes":4125694,"kind":"town"},"hd.raw":{"chunks":["data-72858ca74c382d39.bin","data-f7057531a048dfc4.bin"],"size":8030762,"bytes":8009499,"kind":"surfaces"}};
+const first=["index.wasm", "index.pck", "match.town", "models.town", "surfaces.raw", "Walkable.bin", "coast.town"];
 const base=new URL(".",location.href);
 const $=id=>document.getElementById(id);
 const canvas=$("canvas"),front=$("front");
@@ -94,7 +97,7 @@ function show(){
   // Three quarters of the bar is the download, the rest is starting the game.
   const part=Math.min(1,got/total);
   $("bar").style.transform="scaleX("+(part<1?.02+.76*part:.8+.19*phase)+")";
-  const what=choice==="online"?"online play":choice==="explore"?"the old town":choice?"your match":"the match area";
+  const what=choice==="online"?"online play":choice==="market"?"the marketplace":choice==="explore"?"the old town":choice?"your match":"the match area";
   $("step").textContent=(part<1?"Loading ":"Setting up ")+what;
   $("pct").textContent=part<1?(got/1e6).toFixed(1)+" of "+(total/1e6).toFixed(1)+" MB":"";
 }
@@ -391,12 +394,12 @@ async function part(name,counted){
   }
   throw last;
 }
-const warm="./data-e8bf397b161a6c72.bin";
+const warm="./data-df900cf583df8d49.bin";
 if(warm&&!(isLab&&query.has("nowarm")))GCCWarm(new URL(warm,base).href).catch(e=>console.warn("Shaders will be built later. "+e.message));
 let worker,jobs=new Map(),serial=0;
 function unpack(parts,kind){
   if(!worker){
-    worker=new Worker("./unpack-a04ca58954f5a490.js");
+    worker=new Worker("./unpack-542e328dbb055f8b.js");
     worker.onmessage=({data})=>{const j=jobs.get(data.id);jobs.delete(data.id);data.error?j[1](Error("A game file is damaged. Reload the page.")):j[0](data.bytes)};
     worker.onerror=()=>{for(const j of jobs.values())j[1](Error("This browser could not unpack the game."));jobs.clear()};
   }

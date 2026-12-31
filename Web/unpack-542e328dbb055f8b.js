@@ -86,15 +86,16 @@ function chain(first, n) { // the picture followed by every half-size copy
 async function surfaces(d) {
   const n = new DataView(d.buffer).getUint32(0, true), sizes = JSON.parse(new TextDecoder().decode(d.subarray(4, 4 + n)));
   let at = 4 + n; const parts = sizes.map(s => d.subarray(at, at += s)), half = sizes.length / 2;
+  let side = 0;
   const done = await Promise.all(parts.map(async (b, i) => {
     const im = await pixels(b), s = im.data;
-    if (i < half) return chain(s, im.width);
+    if (i < half) { side = im.width; return chain(s, im.width); }
     const k = im.width >> 1, q = new Uint8Array(k * k * 4), W = im.width * 4, off = [0, k * 4, k * W, k * W + k * 4];
     for (let y = 0, p = 0; y < k; y++) for (let x = 0; x < k; x++) for (let c = 0; c < 4; c++) q[p++] = s[off[c] + y * W + x * 4];
     return chain(q, k);
   }));
   const each = done[0].length, all = new Uint8Array(8 + each * done.length), v = new DataView(all.buffer);
-  let side = 1; while (((side * 2) ** 2) * 4 <= each) side *= 2;
+  if (!side || done.some(data => data.length !== each)) throw Error('Texture layer resolution differs');
   v.setUint32(0, side, true); v.setUint32(4, half, true);
   done.forEach((p, i) => all.set(p, 8 + i * each));
   return all;

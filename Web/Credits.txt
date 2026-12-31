@@ -1,8 +1,15 @@
 Saltwall
-Batroun, Lebanon
+Batroun and Raouché, Lebanon
 
 Map © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
 Open Database License 1.0. The reconstructed map feature database is available as Map.geojson alongside this file under ODbL 1.0. Positions, facades, cover and heights are approximate.
+
+Raouché, Beirut
+The Beirut Built Environment Database, by the Beirut Urban Lab (American University of Beirut) and Lebanon's National Council for Scientific Research (CNRS).
+https://www.beiruturbanlab.com/en/Details/2038/mapping-beirut%E2%80%99s-built-environment-2018-2024-surveys-released
+Derived database in Raouche.geojson, Open Database License 1.0. Road and coastline geometry © OpenStreetMap contributors. Building locations, heights and storeys incorporate the Beirut survey. The sea stacks, signs, traffic, terraces and combat cover are artistic reconstructions.
+https://opendatacommons.org/licenses/odbl/1-0/
+
 Microsoft Global ML Building Footprints, CDLA Permissive 2.0. https://github.com/microsoft/GlobalMLBuildingFootprints
 Contains modified Copernicus Sentinel data (2025).
 Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
@@ -10,7 +17,7 @@ DLR World Settlement Footprint 3D, Esch et al., average heights sampled and adap
 Scanned street props, textures and sky by Poly Haven contributors, CC0. See Licenses/Street assets.txt and Licenses/Surface sources.txt.
 Mint, Special Forces Soldier, CC0. Lower body, textures and movement clips adapted from this model. https://mint.gg/free-3d-models/special-forces-soldier
 MakeHuman Community head and eye anatomy and skin textures, CC0. See Licenses/Character anatomy.txt.
-Sound recordings from Freesound, CC0, edited for the game.
+CC0 sound recordings from Freesound and original effects created with Sound, edited for Saltwall.
 Fonts Barlow, Barlow Condensed, Noto Sans Arabic. SIL Open Font License.
 Godot Engine 4.8, Blender 4.5 and Material Maker. Rooms use PeerJS.
 Godot and bundled library notices are in Licenses and Browser licenses.txt.
