@@ -7,7 +7,9 @@ A first-person 5v5 control game set in Batroun, Lebanon. It runs in a desktop br
 - **Practice** starts a match with nine bots. Hold the courtyard without an enemy in it to score. First to 90 wins, or the higher score after five minutes.
 - **Play online**, then **Create a room**, opens a match for friends. Press Esc and choose Copy for the invite link, or read out the eight-character code. Your friend opens the link and presses **Join**. Bots fill the empty places.
 
-WASD moves, the mouse looks, left click fires, right click aims, Shift walks quietly, C or Ctrl crouches, Space jumps, R reloads, 1 and 2 pick a gun, Q swaps, 4 picks a grenade, B opens the store, F looks at your weapon, M shows the map, Tab shows the scoreboard, Esc opens the menu, F8 changes the graphics. Use C rather than Ctrl to crouch: Ctrl+W closes a browser tab.
+WASD moves, the mouse looks, left click fires, right click aims, Shift walks, C crouches and Space jumps. R reloads, 1 and 2 pick a gun, Q swaps, 4 selects a grenade, B opens the store and F inspects. M shows the map, Tab shows scores and F8 changes the graphics.
+
+Starting a match requests fullscreen and captures game keys in supporting browsers. Press **P** or **Esc** to pause. Hold Esc to leave fullscreen. When the mouse loses focus, the game pauses and releases held inputs. Use **C** to crouch in every browser. Ctrl is a second crouch key when keyboard capture is active. In a window, the browser can still use Ctrl+W to close the tab.
 
 The host's browser runs the match, so keep that window in front. When the host leaves, the match ends. Players connect directly to each other over WebRTC, which can show them each other's network address, so play with people you trust. PeerJS Cloud introduces the players. Some strict networks need a relay, which is not included.
 
