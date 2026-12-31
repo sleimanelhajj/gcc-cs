@@ -5,7 +5,7 @@
 (() => {
   "use strict";
   const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const VERSION = "saltwall-080-";
+  const VERSION = "saltwall-090-";
   const NETWORK = {secure: true, debug: 0, config: {
     iceServers: [{urls:"stun:stun.cloudflare.com:3478"}, {urls:"stun:stun.l.google.com:19302"}]
   }};
