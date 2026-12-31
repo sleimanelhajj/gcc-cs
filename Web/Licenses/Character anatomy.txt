@@ -1,0 +1,20 @@
+Saltwall    /    Character anatomy
+CC0 1.0 Universal. No attribution required by the authors.
+
+The head section, eyelids and brown eyes are derived from the MakeHuman
+Community base mesh hm08, two of its adult male shape targets, two eyebrow
+targets and high-poly eyes. The cropped textures use MargaretToigo's
+Bronze diffuse skin and Mindfront's Aksel normal map from the MakeHuman
+Community Skins 02 asset pack. The source authors include Manuel Bastioni,
+Data Collection AB, Joel Palmius and Jonas Hauquier.
+
+https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data
+https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md
+https://static.makehumancommunity.org/assets/assetpacks/skins02.html
+https://static.makehumancommunity.org/about/license.html
+
+Only graphical assets are used. The files in this folder contain the
+isolated, fitted head sections and eyes, their original quad topology,
+the UV coordinates of the cropped atlases and three textures. The Blender
+pipeline adds brows, ear protection, clothing, masks and equipment.
+No MakeHuman software is bundled.

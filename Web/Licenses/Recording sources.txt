@@ -1,0 +1,35 @@
+Saltwall    /    Field recordings and sound design
+Windows playtest 0.7.1
+
+These original recordings and processed sound effects were made available under
+the CC0 1.0 Universal dedication. The sources are listed here to credit the
+recordists. https://creativecommons.org/publicdomain/zero/1.0/
+
+Félix Blume • Close AK47 on a California shooting range
+https://freesound.org/people/felix.blume/sounds/136399/
+
+michorvath • AR15 recorded from 50 yards
+https://freesound.org/people/michorvath/sounds/427597/
+
+SuperPhat • Processed AR15 recording
+https://freesound.org/people/SuperPhat/sounds/432366/
+
+cognito perceptu • Single M-1 carbine shot
+https://freesound.org/people/cognito%20perceptu/sounds/46655/
+
+ajhartman42295 • Outdoor range report
+https://freesound.org/people/ajhartman42295/sounds/668071/
+
+MrGungus • Single rifle shot
+https://freesound.org/people/MrGungus/sounds/773863/
+
+adrilahan • Distant gunshot
+https://freesound.org/people/adrilahan/sounds/337240/
+
+Saltwall combines the CC0 recordings above with original environmental audio and
+Sound-generated effects, including boot, landing and equipment sounds. The CC0
+listing applies to the named source recordings. Editing includes EQ, pitch and
+timing changes and layering. In the game, distance, obstacles and the shape
+of the street affect playback. Each weapon has a designed mix of multiple
+sources. No source artist endorses the game.
+

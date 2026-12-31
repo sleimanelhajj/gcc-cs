@@ -1,4 +1,4 @@
-GCC CS
+Saltwall
 Batroun, Lebanon
 
 Map © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
@@ -8,7 +8,10 @@ Contains modified Copernicus Sentinel data (2025).
 Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 DLR World Settlement Footprint 3D, Esch et al., average heights sampled and adapted. https://geoservice.dlr.de/web/datasets/wsf_3d  https://creativecommons.org/licenses/by/4.0/
 Textures and sky by Poly Haven contributors, CC0. See Licenses/Surface sources.txt.
+Mint, Special Forces Soldier, CC0. Lower body, textures and movement clips adapted from this model. https://mint.gg/free-3d-models/special-forces-soldier
+MakeHuman Community head and eye anatomy and skin textures, CC0. See Licenses/Character anatomy.txt.
+Sound recordings from Freesound, CC0, edited for the game.
 Fonts Barlow, Barlow Condensed, Noto Sans Arabic. SIL Open Font License.
-Godot Engine 4.8 and Blender 4.5. Original sound design created using Sound and edited for the game.
+Godot Engine 4.8, Blender 4.5 and Material Maker. Rooms use PeerJS.
 Godot and bundled library notices are in Licenses and Browser licenses.txt.
 This independent game reconstruction is not endorsed by the data providers.

@@ -1,25 +1,22 @@
-# GCC CS
+# Saltwall
 
-A first-person 5v5 control game in Batroun, Lebanon. Desktop keyboard and mouse required.
+A first-person 5v5 control game set in Batroun, Lebanon. It runs in a desktop browser with a keyboard and mouse.
 
-## Deploy the browser test
+## Play
 
-Import this repository into Vercel using the **main** branch and the repository root. Leave the framework as **Other**. The included vercel.json serves the ready-to-run Web folder. No npm installation, backend, credentials or build command is needed.
+- **Practice** starts a match with nine bots. Hold the courtyard without an enemy in it to score. First to 90 wins, or the higher score after five minutes.
+- **Play online**, then **Create a room**, opens a match for friends. Press Esc and choose Copy for the invite link, or read out the eight-character code. Your friend opens the link and presses **Join**. Bots fill the empty places.
 
-For a local smoke test run `python -m http.server 8000 --bind 127.0.0.1 --directory Web` and open http://127.0.0.1:8000. Opening the HTML file directly will fail. Use a current desktop browser with WebGL 2 and hardware acceleration enabled.
+WASD moves, the mouse looks, left click fires, right click aims, Shift walks quietly, C or Ctrl crouches, Space jumps, R reloads, 1 and 2 pick a gun, Q swaps, 4 picks a grenade, B opens the store, F looks at your weapon, M shows the map, Tab shows the scoreboard, Esc opens the menu, F8 changes the graphics. Use C rather than Ctrl to crouch: Ctrl+W closes a browser tab.
 
-## Test a round
+The host's browser runs the match, so keep that window in front. When the host leaves, the match ends. Players connect directly to each other over WebRTC, which can show them each other's network address, so play with people you trust. PeerJS Cloud introduces the players. Some strict networks need a relay, which is not included.
 
-- Choose **Practice** to start a 5v5 game with nine bots. Your side must occupy the courtyard uncontested to capture it and score. First to 90 or the higher score after five minutes wins.
-- Choose **Play online** and **Create room** to host. Press Esc to copy your invite or share the eight-character code with friends. Open the invite and choose **Join** on a second PC. The other side fills first and bots cover empty slots.
-- Use the same deployed browser build for all players. Keep the host window active. Leaving as host ends the session. This is private peer-hosted testing, with no dedicated server or anti-cheat service. Use trusted players. PeerJS Cloud handles signaling and the browsers communicate over WebRTC. Direct connections can expose peers' network addresses. Restricted networks may need a TURN relay, which is not included.
-- **Explore** opens the full old town and waterfront. Press F to switch between walking and flight, M to travel and T for lighting.
+## Deploy
 
-WASD moves, mouse looks, left click fires, right click aims, Shift walks quietly, Ctrl crouches, Space jumps, R reloads, 1 and 2 select weapons, Q swaps, F inspects, M shows the plan, Tab shows the scoreboard, Esc opens the menu and F8 changes rendering quality. If a browser releases the cursor, click back inside the game.
+Vercel serves the ready-made `Web` folder from the **main** branch. There is no build step, backend or key.
+
+To try it locally, run `python -m http.server 8000 --bind 127.0.0.1 --directory Web` and open http://127.0.0.1:8000. A current desktop browser with WebGL 2 and hardware acceleration is needed.
 
 ## Attribution
 
-© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. Additional data from Microsoft Global ML Building Footprints, Copernicus and DLR. The environment is a game reconstruction. See [credits](Web/Credits.txt), the bundled license files and [browser libraries](Web/Browser%20licenses.txt).
-
-Browser rendering uses Godot 4.8 WebGL 2. Windows uses Forward+ and a separate LAN transport. Browser players and Windows LAN clients play in different sessions.
-
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. Additional data from Microsoft Global ML Building Footprints, Copernicus and DLR. The environment is a game reconstruction. See the [credits](Web/Credits.txt), the bundled license files and the [browser libraries](Web/Browser%20licenses.txt).

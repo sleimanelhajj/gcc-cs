@@ -3,193 +3,304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GCC CS · Batroun</title>
-<meta name="description" content="A first-person 5v5 game in Batroun, Lebanon. Hold the courtyard with friends or explore the old town.">
-<meta name="theme-color" content="#111416">
+<title>Saltwall</title>
+<meta name="description" content="A first-person 5v5 shooter in the old town of Batroun, Lebanon. Play in the browser against bots or with friends.">
+<meta name="theme-color" content="#0a2458">
 <link rel="icon" href="./index.icon.png" type="image/png">
+<link rel="preload" as="image" href="./harbour-a61c63fa4cacc092.webp">
+<link rel="preload" as="script" fetchpriority="high" href="./index.js">
+<link rel="preload" as="script" fetchpriority="high" href="./rooms.js">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-d28cc0ddaacd9361.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-95f27ae44d0dd2fa.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-d0630c46da521e77.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-b355d3ab1166bcf8.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-0bf41a4c82706e4e.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-4baf58e4df896125.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-28ce0fd52b311daf.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-781e19de878d42c2.bin">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./data-8c81fc6f66026d81.bin">
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0e1012;color:#f6f4ed}
-body{font-family:Arial,sans-serif;overscroll-behavior:none}
+@font-face{font-family:Sign;src:url(./sign-550220d2f0bb3fd2.woff) format("woff");font-display:swap}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0a2458;color:#f4f8fb}
+body{font:500 18px/1.45 Sign,"Arial Narrow",Arial,sans-serif;overscroll-behavior:none}
 canvas{width:100%;height:100%;display:block;outline:0}
-#loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#0e1012;transition:opacity 300ms}
-#loading.hide{opacity:0}
-#loading>div{width:min(420px,81vw)}
-h1{font-size:clamp(3.5rem,9vw,6.5rem);font-weight:1000;font-style:italic;letter-spacing:-.075em;line-height:.95;margin:0 0 16px}
-meter{display:none}.track{height:3px;background:#34383c;overflow:hidden}
-#bar{height:100%;background:#e4563a;transform:scaleX(.02);transform-origin:left}
-p{font-weight:bold;display:flex;justify-content:space-between;gap:1.5em;font-size:13px;letter-spacing:.03em;line-height:1.6}
-#err{display:none;padding:18px 0;line-height:1.55;color:#e8ded2;pointer-events:auto}
-#retry{margin-top:20px;background:#f5f1e7;border:none;color:#111;padding:11px 20px;display:block;font:inherit;cursor:pointer}
-#rescue{position:fixed;display:none;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 29px;color:#181c21;background:#f7f4ee;font-size:16px;border:none;font-weight:bold;cursor:pointer}
+#front{position:absolute;inset:0;background:#0a2458 url(./harbour-a61c63fa4cacc092.webp) center/cover;transition:opacity .35s;display:flex;flex-direction:column;justify-content:center;padding:4vh 6vw}
+#front::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,36,88,.9),rgba(10,36,88,0) 62%),linear-gradient(0deg,rgba(10,36,88,.75),rgba(10,36,88,0) 30%)}
+#front>*{position:relative}
+#front.gone{opacity:0;pointer-events:none}
+#front img{width:min(560px,72vw);display:block;margin-bottom:5vh}
+nav{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+nav button,#retry,#rescue{font:inherit;font-size:clamp(22px,2.4vw,34px);line-height:1;text-align:left;color:#f4f8fb;background:#1747a6;border:0;border-radius:11px;padding:20px 26px;width:min(400px,80vw);cursor:pointer;box-shadow:inset 0 0 0 5px #1747a6,inset 0 0 0 8px #f4f8fb;transition:width .16s}
+nav button.small{font-size:clamp(18px,1.7vw,25px);padding:15px 26px}
+nav button:hover,nav button:focus-visible,nav button[aria-pressed=true],#retry,#rescue{color:#071a40;background:#ffd23f;box-shadow:inset 0 0 0 5px #ffd23f,inset 0 0 0 8px #071a40;width:min(422px,84vw);outline:0}
+#state{margin-top:5vh;width:min(422px,84vw)}
+#rail{height:10px;border-radius:5px;background:rgba(244,248,251,.24);overflow:hidden}
+#bar{height:100%;width:100%;background:#f4f8fb;transform:scaleX(.01);transform-origin:left;transition:transform .2s}
+#line{display:flex;justify-content:space-between;gap:1.5em;margin:10px 0 0}
+#err{display:none;margin-top:14px;max-width:46ch}
+#retry{margin-top:16px;font-size:22px;width:auto}
+#rescue{position:fixed;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;text-align:center}
+footer{position:absolute!important;right:2.5vw;bottom:2vh;font-size:14px;color:rgba(244,248,251,.85)}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" aria-label="GCC CS. Use keyboard and mouse."></canvas>
-<div id="loading" role="status" aria-live="polite"><div>
-<h1>GCC CS</h1>
-<div class="track"><div id="bar"></div></div>
-<p><span id="step">Loading Batroun</span><span id="pct">0%</span></p>
-<div id="err"><span id="message"></span><button id="retry" type="button">Reload</button></div>
-</div></div>
+<canvas id="canvas" tabindex="0" aria-label="Saltwall. Use keyboard and mouse."></canvas>
+<main id="front">
+<h1 style="margin:0"><img src="./saltwall-a27d32e9de1f4f5a.webp" alt="Saltwall" width="560"></h1>
+<nav id="menu">
+<button type="button" data-go="online">Play online</button>
+<button type="button" data-go="lobby">Practice</button>
+</nav>
+<script>
+// Works before the rest of the page has arrived, so an early click counts.
+window.GCCChoice=location.hash.includes("room=")?"online":"";
+document.getElementById("menu").onclick=e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  window.GCCChoice=b.dataset.go;
+  for(const o of document.querySelectorAll("#menu button"))o.setAttribute("aria-pressed",o===b);
+  if(window.GCCPicked)window.GCCPicked();
+};
+</script>
+<div id="state" role="status" aria-live="polite"><div id="rail"><div id="bar"></div></div>
+<p id="line"><span id="step">Loading the match area</span><span id="pct"></span></p>
+<div id="err"><span id="message"></span><br><button id="retry" type="button">Reload</button></div></div>
+<footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> &nbsp; <a href="./Credits.txt" target="_blank" rel="noopener">Credits</a></footer>
+</main>
 <button id="rescue" type="button">Click to play</button>
 <noscript>This game requires JavaScript and WebGL 2.</noscript>
-<script src="./peerjs.min.js"></script>
 <script src="./rooms.js"></script>
 <script src="./index.js"></script>
 <script>
 "use strict";
 (()=>{
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":47613480,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const files={"index.pck":{"chunks":["data-80fefa75e58e35d913.bin","data-f862db71fe96425281.bin","data-6c8e37283333324a93.bin","data-f5103d2b45c4cd1d89.bin","data-98ffccdd41da26eb4b.bin"],"size":47613480,"bytes":41317891,"type":"application/octet-stream"},"index.wasm":{"chunks":["data-20f3a38cd2c96de596.bin","data-8d0f47cb06c7f31964.bin"],"size":32012415,"bytes":9564619,"type":"application/wasm"}};
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const files={"index.wasm":{"chunks":["data-d28cc0ddaacd9361.bin","data-95f27ae44d0dd2fa.bin"],"size":32012415,"bytes":9519862,"kind":"wasm"},"index.pck":{"chunks":["data-d0630c46da521e77.bin","data-b355d3ab1166bcf8.bin","data-0bf41a4c82706e4e.bin"],"size":16449724,"bytes":13911734,"kind":"plain"},"match.town":{"chunks":["data-4baf58e4df896125.bin"],"size":16454810,"bytes":3581948,"kind":"town"},"models.town":{"chunks":["data-28ce0fd52b311daf.bin"],"size":15688870,"bytes":5089709,"kind":"town"},"surfaces.raw":{"chunks":["data-781e19de878d42c2.bin"],"size":2625245,"bytes":2617127,"kind":"surfaces"},"Walkable.bin":{"chunks":["data-8c81fc6f66026d81.bin"],"size":3343835,"bytes":515844,"kind":"soup"}};
+const first=["index.wasm", "index.pck", "match.town", "models.town", "surfaces.raw", "Walkable.bin"];
 const base=new URL(".",location.href);
 const $=id=>document.getElementById(id);
-const canvas=$("canvas");
+const canvas=$("canvas"),front=$("front");
 const nativeFetch=window.fetch.bind(window);
-const isLab=(location.hostname==="127.0.0.1"||location.hostname==="localhost") && location.search.includes("lab=");
-let failed=false,finished=false,playing=false;
-let got=0;
-const began=performance.now();
-let loading='Downloading';
-const updateAge=setInterval(()=>{
-  if(finished||failed){clearInterval(updateAge);return}
-  const age=Math.round((performance.now()-began)/1000);
-  $("step").textContent=loading+"   ·   "+age+" s";
-  if(age>115 && got>=total){
-    $("step").textContent="Still preparing 3D graphics. Try Chrome with hardware acceleration.";
-  }
-},500);
-const total=Object.values(files).reduce((n,file)=>n+file.bytes,0);
-function update(){
-  let percent=Math.min(85,Math.round(85*got/total));
-  $("bar").style.transform="scaleX("+percent/100+")";
-  $("pct").textContent=(got/1000000).toFixed(1)+" / "+(total/1000000).toFixed(1)+" MB";
-  if(percent>=85)stage("Unpacking the map",86);
-}
-function stage(text,percent){
-  if(finished||failed)return;
-  loading=text;
-  $("step").textContent=text;
-  $("bar").style.transform="scaleX("+percent/100+")";
-  $("pct").textContent=percent+"%";
+const query=new URLSearchParams(location.search);
+const isLab=(location.hostname==="127.0.0.1"||location.hostname==="localhost")&&query.has("lab");
+let failed=false,finished=false,playing=false,got=0,choice=window.GCCChoice,phase=0;
+const total=first.reduce((n,k)=>n+files[k].bytes,0);
+const mark=text=>{performance.mark(text);if(isLab)console.log("MARK "+text+" "+Math.round(performance.now()))};
+function show(){
+  if(failed||finished)return;
+  // Three quarters of the bar is the download, the rest is starting the game.
+  const part=Math.min(1,got/total);
+  $("bar").style.transform="scaleX("+(part<1?.02+.76*part:.8+.19*phase)+")";
+  const what=choice==="online"?"online play":choice==="explore"?"the old town":choice?"your match":"the match area";
+  $("step").textContent=(part<1?"Loading ":"Setting up ")+what;
+  $("pct").textContent=part<1?(got/1e6).toFixed(1)+" of "+(total/1e6).toFixed(1)+" MB":"";
 }
 function fail(error){
   if(failed)return;
   failed=true;
-  $("loading").classList.remove("hide");
-  $("loading").style.display="grid";
-  $("step").textContent="Unable to load";
+  front.style.display="flex";front.classList.remove("gone");
+  $("step").textContent="Saltwall could not start";$("pct").textContent="";
   $("err").style.display="block";
   $("message").textContent=error instanceof Error?error.message:String(error);
   document.documentElement.dataset.game="error";
   console.error(error);
 }
 $("retry").onclick=()=>location.reload();
+window.GCCPicked=()=>{choice=window.GCCChoice;show()};
 function finish(){
   if(finished||failed)return;
   finished=true;
+  mark("ready");
+  if(isLab)console.log("MARK shaders given "+tally.given+" built "+tally.built);
   $("bar").style.transform="scaleX(1)";
-  $("pct").textContent="100%";
-  $("loading").classList.add("hide");
+  front.classList.add("gone");
   document.documentElement.dataset.game="ready";
-  setTimeout(()=>{if(!failed) $("loading").style.display="none";},340);
+  setTimeout(()=>{if(!failed)front.style.display="none"},380);
   canvas.focus();
+  later();
 }
-window.addEventListener("hashchange",()=>{if(!playing && location.hash.includes("room="))location.reload();});
+window.addEventListener("hashchange",()=>{if(!playing&&location.hash.includes("room="))location.reload()});
+
+// ---- shaders -------------------------------------------------------------
+// The engine first builds every material with all kinds of light switched on,
+// a version this game never draws, and only then the one it needs. Those first
+// builds froze the page for half a minute. Hand the browser an empty one.
+// The rest are built in the game's own context while the map downloads, many
+// at once, and handed over when the engine asks for exactly that shader.
+const ready=new Map(),tally={given:0,built:0};
+{
+  const G=WebGL2RenderingContext.prototype,O={},text=new WeakMap(),parts=new WeakMap(),twin=new WeakMap();
+  for(const n of ["shaderSource","compileShader","getShaderParameter","getShaderInfoLog","attachShader","detachShader","linkProgram"])O[n]=G[n];
+  const spare=s=>s.includes("#define MAX_FORWARD_LIGHTS")&&!/^#define DISABLE_LIGHT_/m.test(s)&&!/^#define DISABLE_LIGHTMAP/m.test(s);
+  const build=(gl,s)=>{const m=text.get(s);if(m&&!m.done){m.done=true;O.shaderSource.call(gl,s,m.t);O.compileShader.call(gl,s)}};
+  G.shaderSource=function(s,t){
+    if(spare(t))t=O.getShaderParameter.call(this,s,this.SHADER_TYPE)===this.VERTEX_SHADER
+      ?"#version 300 es\nvoid main(){gl_Position=vec4(0.);}"
+      :"#version 300 es\nprecision mediump float;out vec4 c;void main(){c=vec4(1.,0.,1.,1.);}//spare";
+    text.set(s,{t,done:false});
+  };
+  G.compileShader=function(){};
+  G.getShaderParameter=function(s,k){return k===this.COMPILE_STATUS&&!text.get(s)?.done?true:O.getShaderParameter.call(this,s,k)};
+  G.getShaderInfoLog=function(s){return text.get(s)?.done?O.getShaderInfoLog.call(this,s):""};
+  G.attachShader=function(p,s){const l=parts.get(p)||[];l.push(s);parts.set(p,l)};
+  G.detachShader=function(p,s){if(!twin.has(p)&&!parts.has(p))O.detachShader.call(this,p,s)};
+  G.linkProgram=function(p){
+    const l=parts.get(p)||[],k=l.map(s=>text.get(s)?.t||"").sort().join("\0"),q=ready.get(k)?.pop();
+    if(q){twin.set(p,q);tally.given++;return}
+    for(const s of l){build(this,s);O.attachShader.call(this,p,s)}
+    parts.delete(p);tally.built++;
+    O.linkProgram.call(this,p);
+  };
+  for(const n of ["getProgramParameter","getProgramInfoLog","getUniformLocation","getUniform","useProgram","getUniformBlockIndex","uniformBlockBinding","deleteProgram","getActiveAttrib","getActiveUniform","getActiveUniforms","getActiveUniformBlockName","getActiveUniformBlockParameter","getAttribLocation","getFragDataLocation","getUniformIndices","validateProgram"]){
+    const f=G[n];
+    G[n]=function(p,...a){return f.call(this,p&&twin.get(p)||p,...a)};
+  }
+  window.GCCWarm=async url=>{
+    const r=await nativeFetch(url);
+    if(!r.ok)return;
+    const {lines,programs}=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text());
+    const gl=canvas.getContext("webgl2",{alpha:false,antialias:false,depth:true,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:"high-performance"});
+    if(!gl)return;
+    gl.getSupportedExtensions().forEach(e=>gl.getExtension(e));
+    const side=gl.getExtension("KHR_parallel_shader_compile");
+    const join=a=>{const out=[];for(let i=0;i<a.length;i+=2)for(let k=0;k<a[i+1];k++)out.push(lines[a[i]+k]);return out.join("\n")};
+    for(const d of programs){
+      if(finished&&!side)return;
+      const p=gl.createProgram(),texts=[join(d.v),join(d.f)];
+      texts.forEach((t,i)=>{const s=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);O.shaderSource.call(gl,s,t);O.compileShader.call(gl,s);O.attachShader.call(gl,p,s);gl.deleteShader(s)});
+      for(const [i,name] of d.b)gl.bindAttribLocation(p,i,name);
+      if(d.t.length)gl.transformFeedbackVaryings(p,d.t,d.m);
+      O.linkProgram.call(gl,p);
+      const k=texts.slice().sort().join("\0");
+      ready.has(k)?ready.get(k).push(p):ready.set(k,[p]);
+      // Let the page breathe. Without side building each one blocks briefly.
+      await new Promise(r=>setTimeout(r));
+    }
+    if(isLab)console.log("MARK sent "+programs.length+" shaders "+Math.round(performance.now()));
+  };
+}
+
+// ---- downloads -----------------------------------------------------------
+async function part(name,counted){
+  let last;
+  for(let attempt=0;attempt<3;attempt++){
+    let size=0;
+    try{
+      const r=await nativeFetch(new URL(name,base));
+      if(!r.ok)throw Error("A game file failed to download ("+r.status+"). Check your connection.");
+      const reader=r.body.getReader(),chunks=[];
+      for(;;){
+        const {value,done}=await reader.read();
+        if(done)break;
+        chunks.push(value);size+=value.length;
+        if(counted){got+=value.length;show()}
+      }
+      const bytes=new Uint8Array(size);
+      let p=0;for(const c of chunks){bytes.set(c,p);p+=c.length}
+      return bytes;
+    }catch(e){last=e;if(counted)got-=size}
+  }
+  throw last;
+}
+const warm="./data-5189482caf229640.bin";
+if(warm&&!(isLab&&query.has("nowarm")))GCCWarm(new URL(warm,base).href).catch(e=>console.warn("Shaders will be built later. "+e.message));
+let worker,jobs=new Map(),serial=0;
+function unpack(parts,kind){
+  if(!worker){
+    worker=new Worker("./unpack-a04ca58954f5a490.js");
+    worker.onmessage=({data})=>{const j=jobs.get(data.id);jobs.delete(data.id);data.error?j[1](Error("A game file is damaged. Reload the page.")):j[0](data.bytes)};
+    worker.onerror=()=>{for(const j of jobs.values())j[1](Error("This browser could not unpack the game."));jobs.clear()};
+  }
+  return new Promise((ok,no)=>{const id=++serial;jobs.set(id,[ok,no]);worker.postMessage({id,parts,kind},parts.map(p=>p.buffer))});
+}
+const load=async(name,counted)=>unpack(await Promise.all(files[name].chunks.map(c=>part(c,counted))),files[name].kind);
+// The engine asks for its program file; answer with the unpacked stream so the
+// browser can compile it while it is still arriving.
+window.fetch=(request,options)=>{
+  const url=new URL(typeof request==="string"?request:request.url||request,location.href);
+  const f=files[url.pathname.split("/").pop()];
+  if(!f||f.kind!=="wasm"||url.origin!==base.origin)return nativeFetch(request,options);
+  const parts=f.chunks.map(c=>part(c,true));
+  const stream=new ReadableStream({async start(c){try{for(const p of parts)c.enqueue(await p);c.close()}catch(e){c.error(e)}}});
+  return Promise.resolve(new Response(stream.pipeThrough(new DecompressionStream("gzip")),{status:200,headers:{"Content-Type":"application/wasm"}}));
+};
+
+// ---- the rest of the town, in the order the player looks at it ------------
+let engine,wanted=[],busy=0,arrived=[],asked=new Set();
+function pump(){
+  while(busy<3&&wanted.length){
+    const name=wanted.shift();
+    if(asked.has(name)||!files[name])continue;
+    asked.add(name);busy++;
+    load(name).then(b=>{engine.copyToFS("/tmp/"+name,b.buffer);arrived.push(name)})
+      .catch(()=>asked.delete(name)).finally(()=>{busy--;pump()});
+  }
+}
+function later(){ // Quietly fetch what most people open next, into the browser cache only.
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));
+  if(navigator.connection&&navigator.connection.saveData)return;
+  idle(()=>{const s=document.createElement("script");s.src="./peerjs.min.js";s.async=true;document.head.append(s)});
+}
 window.GCCShell={
   loaded:finish,
+  intent:()=>choice,
+  ask(){const t=isLab&&window.__ask||"";window.__ask="";return t},
+  want(list){wanted=String(list).split(",").filter(n=>n&&!asked.has(n));pump()},
+  arrived(){const a=arrived.join(",");arrived=[];return a},
   state(mode){
     playing=mode==="play"||mode==="walk";
     document.documentElement.dataset.screen=mode;
     $("rescue").style.display="none";
-    if(playing){
-      setTimeout(()=>{if(playing&&!document.pointerLockElement&&!isLab)$("rescue").style.display="block";},350);
-    }
+    if(playing)setTimeout(()=>{if(playing&&!document.pointerLockElement&&!isLab)$("rescue").style.display="block"},350);
   },
-  report(text){ if(isLab) nativeFetch("/lab/log",{method:"POST",body:String(text)}).catch(()=>{}); }
+  tally:()=>tally.given+" given, "+tally.built+" built",
+  report(text){if(isLab)nativeFetch("/lab/log",{method:"POST",body:String(text)}).catch(()=>{})}
 };
-$("rescue").onclick=()=>{
-  canvas.focus();
-  canvas.requestPointerLock();
-};
-document.addEventListener("pointerlockchange",()=>{
-  $("rescue").style.display=playing&&!document.pointerLockElement&&!isLab?"block":"none";
-});
+$("rescue").onclick=()=>{canvas.focus();canvas.requestPointerLock()};
+document.addEventListener("pointerlockchange",()=>{$("rescue").style.display=playing&&!document.pointerLockElement&&!isLab?"block":"none"});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
-canvas.addEventListener("webglcontextlost",()=>fail("Your graphics context closed. Try reloading with hardware acceleration enabled."));
-window.addEventListener("unhandledrejection",e=>{if(!finished && e.reason)fail(e.reason);});
-window.addEventListener("error",e=>{if(!finished && e.message)fail(e.message);});
-async function part(name){
-  let lastError;
-  for(let attempt=0;attempt<3;attempt++){
-    try {
-      const r=await nativeFetch(new URL(name,base));
-      if(!r.ok)throw Error("A game asset failed to download ("+r.status+").");
-      if(!r.body)throw Error("Missing game file. Try reloading.");
-      const reader=r.body.getReader();
-      const chunks=[];
-      let size=0;
-      try{
-        for(;;){
-          const {value,done}=await reader.read();
-          if(done)break;
-          chunks.push(value);
-          size+=value.length;
-          got+=value.length;
-          update();
-        }
-      }catch(e){got-=size;throw e;}
-      const bytes=new Uint8Array(size);
-      let p=0;for(const chunk of chunks){bytes.set(chunk,p);p+=chunk.length;}
-      return bytes;
-    }catch(err){lastError=err;}
-  }
-  throw lastError;
-}
-// Static objects are gzip streams split into cacheable chunks. Decompress locally
-// to support Vercel, localhost and any ordinary HTTPS host without custom headers.
-window.fetch=async (request,options)=>{
-  const url=new URL(typeof request==="string"?request:request.url||request, location.href);
-  const name=url.pathname.split("/").pop();
-  const f=files[name];
-  if(!f || url.origin!==base.origin || url.pathname!==base.pathname+name) return nativeFetch(request,options);
-  const parts=f.chunks.map(part);
-  const stream=new ReadableStream({
-    async start(controller){
-      try {for(const p of parts)controller.enqueue(await p);controller.close();}
-      catch(err){controller.error(err);}
-    }
-  });
-  return new Response(stream.pipeThrough(new DecompressionStream("gzip")),{
-    status:200,headers:{"Content-Type":f.type,"Content-Length":String(f.size)}
-  });
-};
+canvas.addEventListener("webglcontextlost",()=>fail("The graphics card stopped responding. Reload to continue."));
+// Ctrl+W closes a tab. Ask first while a match is on.
+window.addEventListener("beforeunload",e=>{if(playing&&!isLab&&!failed)e.preventDefault()});
+window.addEventListener("unhandledrejection",e=>{if(!finished&&e.reason)fail(e.reason)});
+window.addEventListener("error",e=>{if(!finished&&e.message)fail(e.message)});
+
 async function run(){
-  if(location.protocol==="file:")throw Error("Open the hosted game or start a local HTTP server. Browser games require a web address.");
-  if(!("DecompressionStream" in window))throw Error("A current desktop version of Chrome, Edge or Firefox is required.");
-  if(!window.Engine && typeof Engine==="undefined")throw Error("The game engine could not load. Check your connection.");
+  if(location.protocol==="file:")throw Error("Open the game from its web address.");
+  if(matchMedia("(pointer:coarse)").matches&&!matchMedia("(any-pointer:fine)").matches)throw Error("Saltwall needs a computer with a mouse and keyboard.");
+  if(!("DecompressionStream" in window)||!("OffscreenCanvas" in window))throw Error("Update your browser to play. Saltwall needs a current Chrome, Edge, Firefox or Safari.");
+  if(typeof Engine==="undefined")throw Error("The game engine did not download. Check your connection and reload.");
   const missing=Engine.getMissingFeatures({threads:false});
-  if(missing.length)throw Error("Your browser needs "+missing.join(", ")+". Enable hardware acceleration and reload.");
-  const engine=new Engine(config);
-  const options={canvas, onExit:()=>{window.GCCRoom.leave();if(!failed)location.reload();},
+  if(missing.length)throw Error("Your browser needs "+missing.join(", ")+". Turn on hardware acceleration and reload.");
+  show();mark("begin");
+  engine=new Engine({...config,canvas,
+    onExit:()=>{window.GCCRoom.leave();if(!failed)location.reload()},
     onPrint:line=>{
-      console.log(line);
-      if(String(line).includes("Godot Engine"))stage("Starting the engine",89);
-      if(String(line).includes("Build configuration"))stage("Loading Batroun",91);
-      if(String(line).includes("materials"))stage("Preparing lighting",94);
-      if(String(line).includes("Collision"))stage("Drawing the harbor",97);
-      if(isLab)window.GCCShell.report(line);
-      if(String(line).includes("GCC CS  |  Ready"))finish();
-    },onPrintError:line=>{console.warn(line);if(!finished && /out of memory|cannot allocate|failed to load resource|failed to initialize|failed to load script/i.test(line)) fail("The game could not start. Check your connection, close extra tabs and reload.");if(isLab)window.GCCShell.report("Log: "+line);}
-  };
-  if(isLab){
-    const q=new URLSearchParams(location.search);
-    options.args=["--","--lab",q.get("lab")||"inspect",(q.get("code")||"").slice(0,8)];
-  }
-  await engine.startGame(options);
+      line=String(line);console.log(line);
+      const at=["Godot Engine","Build configuration","Town  |","Collision  |","Sunlight  |"].findIndex(k=>line.includes(k));
+      if(at>=0){phase=Math.max(phase,(at+1)/6);show()}
+    },
+    onPrintError:line=>{console.warn(line);if(!finished&&/out of memory|cannot allocate|failed to initialize|failed to load script/i.test(line))fail("The game could not start. Close other tabs and reload.")}
+  });
+  const pack=config.executable+".pck";
+  const boot=engine.init(config.executable).then(()=>mark("engine"));
+  await Promise.all(first.filter(n=>files[n].kind!=="wasm").map(async n=>{
+    const b=await load(n,true);
+    await engine.preloadFile(b.buffer,n===pack?pack:"/tmp/"+n);
+  }));
+  mark("files");
+  await boot;
+  phase=.1;show();
+  // Let the page draw this step before the game takes over the main thread.
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
+  const extra=isLab&&query.get("lab")?["--",...query.get("lab").split(" ")]:[];
+  await engine.start({args:["--main-pack",pack,...extra]});
 }
 run().catch(fail);
 })();
 </script>
 </body>
 </html>
-

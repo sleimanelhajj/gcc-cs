@@ -1,11 +1,11 @@
-/* GCC CS  •  invitation-only browser play. Only the host runs the round.
+/* Saltwall  •  invitation-only browser play. Only the host runs the round.
  * Signalling is idle until the player clicks Host or Join. No camera or microphone.
  * All data arriving on guest connections is parsed as player intent by the host.
  */
 (() => {
   "use strict";
   const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const VERSION = "batroun-v264-";
+  const VERSION = "saltwall-080-";
   const NETWORK = {secure: true, debug: 0, config: {
     iceServers: [{urls:"stun:stun.cloudflare.com:3478"}, {urls:"stun:stun.l.google.com:19302"}]
   }};
@@ -76,7 +76,7 @@
     c.on("data", payload => {
       if (!current() || finished || !registered) return;
       if (typeof payload!=="string" || payload.length>(hosting ? 210 : 3600)) return;
-      if (hosting && !payload.startsWith("i|")) return;
+      if (hosting && !payload.startsWith("i|") && !payload.startsWith("g|")) return;
       if (!hosting && payload==="full") { fail("All ten places are taken."); return; }
       const now = performance.now();
       allowance = Math.min(170, allowance + (now-last)*.11);
